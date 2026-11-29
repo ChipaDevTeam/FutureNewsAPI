@@ -1,0 +1,30 @@
+site_name: Future News API for Python – futurenews
+site_url: https://chipadevteam.github.io/FutureNewsAPI/
+site_description: Free, open-source Python wrapper for the Future News API (future.news). Sync and async clients, typed models, trending markets endpoint. By Chipa dev team.
+site_author: Chipa dev team
+repo_url: https://github.com/ChipaDevTeam/FutureNewsAPI
+repo_name: ChipaDevTeam/FutureNewsAPI
+copyright: © 2026 Chipa dev team · MIT · <a href="https://future.news/41L85FOV">Sign up to Future News</a> · <a href="https://discord.com/invite/qwQZ7rHzGb">Discord</a> · <a href="https://chipatrade.com/community">Community</a>
+theme:
+  name: material
+  features: [navigation.sections, content.code.copy, search.suggest]
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Quickstart: quickstart.md
+  - Endpoints:
+      - Trending markets: endpoints/trending.md
+  - Errors & Cloudflare: errors.md
+  - FAQ: faq.md
+  - From Chipa dev team: chipa.md
+  - Contributing: contributing.md
+markdown_extensions: [admonition, attr_list, toc: {permalink: true}]
+
+exclude_docs: |
+  superpowers/
