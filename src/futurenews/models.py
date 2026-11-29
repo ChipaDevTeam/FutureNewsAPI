@@ -6,7 +6,8 @@ can add fields at any time and we never want that to break your code.
 
 from __future__ import annotations
 
-from typing import Any
+from datetime import date
+from typing import Any, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
@@ -80,3 +81,62 @@ def _find_items(payload: Any, depth: int = 0) -> tuple[list[Any] | None, dict[st
                 outer = {k: v for k, v in payload.items() if k != key and k != "items"}
                 return found, {**outer, **inner}
     return None, {k: v for k, v in payload.items() if k != "items"}
+
+
+class RankRequest(BaseModel):
+    """Body for ``POST /events/api/rank`` (the "new", "trending"... tabs)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    exclude_series: bool = False
+    rank_type: str = "trending"
+    categories: list[str] = Field(default_factory=list)
+    subcategories: list[str] = Field(default_factory=list)
+    status: list[str] = Field(default_factory=lambda: ["active"])
+    market_status: Optional[str] = None
+    order_by: str = "volume24h"
+    limit: StrictInt = Field(default=100, ge=1, le=100)
+    exclude_tags: list[str] = Field(default_factory=list)
+
+    def to_body(self) -> dict[str, Any]:
+        """JSON body; optional fields are omitted when unset, like the web app."""
+        body = self.model_dump(exclude_none=True)
+        if not body["exclude_tags"]:
+            del body["exclude_tags"]
+        return body
+
+
+#: ``rank/list`` returns the same list shape as ``trending/list``.
+RankResponse = TrendingResponse
+
+
+class ApiResponse(BaseModel):
+    """Permissive wrapper for endpoints whose payload shape is not modelled yet.
+
+    ``data`` is the ``"data"`` field of the JSON object (or the whole payload
+    when there is no such field); ``raw`` is always the untouched payload.
+    Other top-level fields (``code``, ``msg``...) are kept as attributes.
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    data: Any = None
+    raw: Any = None
+
+    @classmethod
+    def from_payload(cls, payload: Any) -> ApiResponse:
+        """Wrap any JSON payload."""
+        if isinstance(payload, dict):
+            extras = {k: v for k, v in payload.items() if k not in ("data", "raw")}
+            return cls(data=payload.get("data", payload), raw=payload, **extras)
+        return cls(data=payload, raw=payload)
+
+
+def iso_date(value: date | str, name: str) -> str:
+    """Return ``YYYY-MM-DD`` for a date or ISO string; ValueError otherwise."""
+    if isinstance(value, date):
+        return value.isoformat()
+    try:
+        return date.fromisoformat(value).isoformat()
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a date or 'YYYY-MM-DD', got {value!r}") from exc

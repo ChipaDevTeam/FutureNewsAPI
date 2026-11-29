@@ -93,9 +93,7 @@ async def test_async_roundtrip_and_errors():
 
 @respx.mock
 def test_503_cloudflare_challenge_is_blocked():
-    respx.post(URL).mock(
-        return_value=httpx.Response(503, headers={"cf-mitigated": "challenge"}, text="<html/>")
-    )
+    respx.post(URL).mock(return_value=httpx.Response(503, headers={"cf-mitigated": "challenge"}, text="<html/>"))
     with pytest.raises(BlockedError), FutureNews() as c:
         c.trending.list()
 
@@ -103,9 +101,7 @@ def test_503_cloudflare_challenge_is_blocked():
 @respx.mock
 def test_200_html_challenge_is_blocked():
     respx.post(URL).mock(
-        return_value=httpx.Response(
-            200, headers={"content-type": "text/html"}, text="<html>Just a moment</html>"
-        )
+        return_value=httpx.Response(200, headers={"content-type": "text/html"}, text="<html>Just a moment</html>")
     )
     with pytest.raises(BlockedError), FutureNews() as c:
         c.trending.list()

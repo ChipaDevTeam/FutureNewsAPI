@@ -37,3 +37,18 @@ class RateLimitError(APIError):
 
 class ConnectionFailure(FutureNewsError):
     """Network-level failure (DNS, timeout, connection refused)."""
+
+
+class AuthRequiredError(FutureNewsError):
+    """An endpoint needs a bearer token but the client has no ``auth_token``.
+
+    Raised *before* any request is sent. Pass ``auth_token=...`` to the client.
+    """
+
+
+class AuthenticationError(APIError):
+    """HTTP 401: the bearer token is missing, invalid or expired.
+
+    Future News access tokens are short-lived (about 30 minutes), so refresh
+    the token and build a new client.
+    """
