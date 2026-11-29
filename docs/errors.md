@@ -10,6 +10,8 @@ All errors inherit `FutureNewsError`.
 | Exception | When |
 |---|---|
 | `BlockedError` | HTTP 403, usually a Cloudflare challenge |
+| `AuthRequiredError` | an authenticated endpoint was called without `auth_token` (raised before any request) |
+| `AuthenticationError` | HTTP 401: token invalid or expired |
 | `RateLimitError` | HTTP 429; see `.retry_after` |
 | `APIError` | any other HTTP error |
 | `ConnectionFailure` | network failure or timeout |
@@ -24,6 +26,4 @@ FutureNews(cookies={"cf_clearance": "<from your browser>"}, proxy="http://user:p
 !!! warning
     Treat cookies like passwords. Never commit them.
 
-::: futurenews.errors
-
-Need a hand? Ask on [Discord](https://discord.com/invite/qwQZ7rHzGb). Don't have an account yet? [Sign up to Future News](https://future.news/41L85FOV).
+Full signatures: [API reference](reference.md).

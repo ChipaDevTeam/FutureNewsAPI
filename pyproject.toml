@@ -47,7 +47,7 @@ addopts = "-m 'not live'"
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 src = ["src", "tests"]
 
 [tool.ruff.lint]
@@ -56,3 +56,7 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
+
+[tool.ruff.lint.per-file-ignores]
+# pydantic evaluates annotations at runtime, so Optional[...] is required on Python 3.9
+"src/futurenews/models.py" = ["UP045"]

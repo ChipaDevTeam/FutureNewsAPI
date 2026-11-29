@@ -7,28 +7,26 @@ stay thin and can never drift apart.
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any
 
 import httpx
 
-from .errors import APIError, BlockedError, RateLimitError
+from .errors import APIError, AuthenticationError, BlockedError, RateLimitError
 
 BASE_URL = "https://future.news"
-TRENDING_PATH = "/events/api/trending/list"
 APP_VERSION = "20261127-1776-04df410"
 
 #: Browser-like headers the Future News web app sends (no secrets in here).
 DEFAULT_HEADERS: dict[str, str] = {
     "accept": "application/json, text/plain, */*",
     "accept-language": "en-US,en;q=0.9",
-    "content-type": "application/json",
     "origin": BASE_URL,
     "referer": f"{BASE_URL}/trending",
     "user-agent": (
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/154.0.0.0 Safari/537.36"
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36"
     ),
 }
 
@@ -82,9 +80,9 @@ def _is_challenge(resp: httpx.Response) -> bool:
 def parse_response(resp: httpx.Response) -> Any:
     """Raise the right :mod:`futurenews.errors` exception or return JSON."""
     if resp.status_code == 403 or _is_challenge(resp):
-        raise BlockedError(
-            resp.status_code, "blocked (Cloudflare challenge?) - pass fresh cookies or a proxy"
-        )
+        raise BlockedError(resp.status_code, "blocked (Cloudflare challenge?) - pass fresh cookies or a proxy")
+    if resp.status_code == 401:
+        raise AuthenticationError(401, "unauthorized - token missing, invalid or expired")
     if resp.status_code == 429:
         raise RateLimitError(429, "rate limited", retry_after=_retry_after(resp))
     if resp.status_code >= 400:
@@ -93,3 +91,40 @@ def parse_response(resp: httpx.Response) -> Any:
         return resp.json()
     except ValueError as exc:  # empty/non-JSON body on a 200
         raise APIError(resp.status_code, "response was not valid JSON") from exc
+
+
+@dataclass(frozen=True)
+class Call:
+    """A fully described API call, independent of sync/async transport.
+
+    Resource builders return a ``Call``; the client's ``_send`` executes it.
+    Keeping this a plain value object makes every endpoint trivially testable.
+    """
+
+    method: str
+    path: str
+    params: tuple[tuple[str, str], ...] = ()
+    json: Any = None
+    auth: bool = False  # True -> needs ``Authorization: Bearer <token>``
+
+
+def request_kwargs(call: Call, device_id: str, token: str | None) -> dict[str, Any]:
+    """Translate a :class:`Call` into ``httpx`` request keyword arguments.
+
+    Raises:
+        AuthRequiredError: the call needs auth and no token is configured.
+    """
+    from .errors import AuthRequiredError
+
+    headers: dict[str, str] = {}
+    if call.auth:
+        if not token:
+            raise AuthRequiredError(f"{call.method} {call.path} needs auth_token=... on the client")
+        headers["authorization"] = f"Bearer {token}"
+    kwargs: dict[str, Any] = {
+        "params": [*build_params(device_id).items(), *call.params],
+        "headers": headers,
+    }
+    if call.json is not None:
+        kwargs["json"] = call.json  # httpx adds content-type: application/json itself
+    return kwargs

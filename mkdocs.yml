@@ -19,8 +19,17 @@ nav:
   - Installation: installation.md
   - Quickstart: quickstart.md
   - Endpoints:
-      - Trending markets: endpoints/trending.md
+      - Overview: endpoints/index.md
+      - Trending: endpoints/trending.md
+      - Rank: endpoints/rank.md
+      - Events: endpoints/events.md
+      - Calendar: endpoints/calendar.md
+      - Twitter activity: endpoints/twitter.md
+      - Wallet balances: endpoints/wallet.md
+      - Account: endpoints/account.md
+  - Authentication: authentication.md
   - Errors & Cloudflare: errors.md
+  - API reference: reference.md
   - FAQ: faq.md
   - From Chipa dev team: chipa.md
   - Contributing: contributing.md
