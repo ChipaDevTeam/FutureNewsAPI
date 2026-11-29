@@ -180,3 +180,54 @@ async def test_async_all_resources():
     async with AsyncFutureNews() as c:
         with pytest.raises(AuthRequiredError):
             await c.account.user_info()
+
+
+@pytest.mark.parametrize("slug", [".", "..", "...", " .. "])
+def test_dot_only_slug_rejected(slug):
+    with pytest.raises(ValueError), FutureNews() as c:
+        c.events.get(slug)
+
+
+@respx.mock
+def test_bare_string_token_params_are_one_item():
+    route = respx.get(f"{B}/td/api/v1/wallet/balances").mock(return_value=httpx.Response(200, json=OK))
+    with FutureNews(auth_token="t") as c:
+        c.wallet.balances(FAKE_WALLET, token_addresses="0xabc", token_ids="123")
+    p = sent(route).url.params
+    assert p.get_list("token_addresses") == ["0xabc"] and p.get_list("token_ids") == ["123"]
+
+
+@respx.mock
+def test_calendar_datetime_sends_date_only():
+    from datetime import datetime
+
+    route = respx.get(f"{B}/api/v1/finance_calendar/polymarket").mock(return_value=httpx.Response(200, json=OK))
+    with FutureNews() as c:
+        c.calendar.get("earnings", datetime(2026, 1, 1, 5, 0), datetime(2026, 2, 1, 23, 59))
+    q = dict(sent(route).url.params)
+    assert q["from"] == "2026-01-01" and q["to"] == "2026-02-01"
+
+
+@respx.mock
+def test_content_type_only_when_json_body_sent():
+    get = respx.get(f"{B}/api/v1/event/polymarket/x").mock(return_value=httpx.Response(200, json=OK))
+    post = respx.post(f"{B}/account/user_info").mock(return_value=httpx.Response(200, json=OK))
+    rank = respx.post(f"{B}/events/api/rank").mock(return_value=httpx.Response(200, json=OK))
+    with FutureNews(auth_token="t") as c:
+        c.events.get("x")
+        c.account.user_info()
+        c.rank.list()
+    assert "content-type" not in sent(get).headers and "content-type" not in sent(post).headers
+    assert sent(rank).headers["content-type"] == "application/json"
+
+
+@pytest.mark.parametrize("bad", [None, 5])
+def test_non_string_inputs_raise_value_error(bad):
+    with FutureNews() as c:
+        for fn in (
+            lambda: c.twitter.activity(bad),
+            lambda: c.calendar.get(bad, "2026-01-01", "2026-02-01"),
+            lambda: c.events.get(bad),
+        ):
+            with pytest.raises(ValueError):
+                fn()

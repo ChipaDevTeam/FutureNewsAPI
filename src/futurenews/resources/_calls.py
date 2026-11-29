@@ -7,7 +7,7 @@ then one thin method in ``sync.py`` and one in ``asynchronous.py``.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from datetime import date
 from typing import Any, TypeVar
 from urllib.parse import quote
@@ -38,10 +38,23 @@ def rank(request: RankRequest | None, overrides: dict[str, Any]) -> Call:
     return Call("POST", "/events/api/rank", json=body)
 
 
+def _text(value: Any, name: str) -> str:
+    """Return a stripped non-empty string or raise ValueError (never AttributeError)."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{name} must be a non-empty string")
+    return value.strip()
+
+
+def _many(value: Iterable[str] | str) -> list[str]:
+    """A bare string is ONE item, not an iterable of characters."""
+    return [value] if isinstance(value, str) else [str(v) for v in value]
+
+
 def _slug(slug: str) -> str:
-    if not isinstance(slug, str) or not slug.strip():
-        raise ValueError("slug must be a non-empty string")
-    return quote(slug.strip(), safe="")  # a slug can never escape its path segment
+    slug = _text(slug, "slug")
+    if not slug.strip("."):  # ".", ".." etc. would be normalised away by the HTTP layer
+        raise ValueError("slug must not consist only of dots")
+    return quote(slug, safe="")  # "/", "?", "#" are percent-encoded: no path/query injection
 
 
 def event(slug: str) -> Call:
@@ -51,10 +64,8 @@ def event(slug: str) -> Call:
 
 def calendar(category: str, from_date: date | str, to_date: date | str) -> Call:
     """``GET /api/v1/finance_calendar/polymarket``."""
-    if not category or not category.strip():
-        raise ValueError("category must be a non-empty string")
     params = (
-        ("category", category.strip()),
+        ("category", _text(category, "category")),
         ("from", iso_date(from_date, "from_date")),
         ("to", iso_date(to_date, "to_date")),
     )
@@ -65,30 +76,26 @@ def twitter_activity(event_slug: str, limit: int, cursor: str) -> Call:
     """``GET /fds/api/v1/market/twitter/activity/list``."""
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
         raise ValueError("limit must be an integer between 1 and 100")
-    if not event_slug or not event_slug.strip():
-        raise ValueError("event_slug must be a non-empty string")
-    params = (("limit", str(limit)), ("cursor", cursor), ("event_slug", event_slug.strip()))
+    params = (("limit", str(limit)), ("cursor", str(cursor)), ("event_slug", _text(event_slug, "event_slug")))
     return Call("GET", "/fds/api/v1/market/twitter/activity/list", params=params)
 
 
 def wallet_balances(
     wallet_address: str,
     chain: str,
-    token_addresses: Iterable[str],
-    token_ids: Iterable[str],
+    token_addresses: Iterable[str] | str,
+    token_ids: Iterable[str] | str,
 ) -> Call:
     """``GET /td/api/v1/wallet/balances`` (needs auth). Repeated params are sent as-is."""
-    if not wallet_address or not wallet_address.strip():
-        raise ValueError("wallet_address must be a non-empty string")
-    params: list[tuple[str, str]] = [("chain", chain), ("wallet_address", wallet_address.strip())]
-    params += [("token_addresses", str(a)) for a in token_addresses]
-    params += [("token_ids", str(i)) for i in token_ids]
+    params: list[tuple[str, str]] = [
+        ("chain", _text(chain, "chain")),
+        ("wallet_address", _text(wallet_address, "wallet_address")),
+    ]
+    params += [("token_addresses", a) for a in _many(token_addresses)]
+    params += [("token_ids", i) for i in _many(token_ids)]
     return Call("GET", "/td/api/v1/wallet/balances", params=tuple(params), auth=True)
 
 
 def user_info() -> Call:
     """``POST /account/user_info`` (needs auth, empty body)."""
     return Call("POST", "/account/user_info", auth=True)
-
-
-Strs = Sequence[str]

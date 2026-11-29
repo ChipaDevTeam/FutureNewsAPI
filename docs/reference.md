@@ -26,3 +26,7 @@ description: Full API reference for the futurenews library: clients, models and 
 
 !!! info "Build something with this data"
     Chipa dev team builds trading bots and tools: [Bot development](https://chipatrade.com/services/bot-development) · [ChipaX exchange](https://exchange.chipatrade.com/en/trade/BTC) · [Chipa Editor](https://chipaeditor.com) · [Discord](https://discord.com/invite/qwQZ7rHzGb)
+
+## Resources
+
+::: futurenews.resources.sync

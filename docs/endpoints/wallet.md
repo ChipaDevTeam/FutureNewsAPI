@@ -20,7 +20,7 @@ Reads on-chain token balances (for example outcome tokens) of a wallet.
 | `wallet_address` | `str` | required | `0x...` address. Non-empty. |
 | `chain` | `str` | `"polygon"` | |
 | `token_addresses` | `Iterable[str]` | `()` | repeated query parameter, one per address |
-| `token_ids` | `Iterable[str]` | `()` | repeated query parameter, one per id. Pass big ids as **strings** to avoid precision loss. |
+| `token_ids` | `Iterable[str]` | `()` | repeated query parameter, one per id. Pass them as strings (or ints). Don't round-trip them through floats or JSON numbers first, which loses digits. |
 
 Without `auth_token` the call raises `AuthRequiredError` *before* any request is sent.
 
@@ -65,8 +65,7 @@ curl 'https://future.news/td/api/v1/wallet/balances?chain=polygon&wallet_address
 ```
 
 !!! note "About the response"
-   Future News does not publish a schema. The library returns the payload as an [`ApiResponse`](../reference.md#futurenews.models.ApiResponse): `.data` holds the `"data"` field (or the whole JSON when there is none) and `.raw` always holds the untouched JSON. Unknown fields are never dropped. Field-level models are added once sample responses are confirmed, so treat the shape as subject to change.
-
+    Future News does not publish a schema. The library returns the payload as an [`ApiResponse`](../reference.md#futurenews.models.ApiResponse): `.data` holds the `"data"` field (or the whole JSON when there is none) and `.raw` always holds the untouched JSON. Unknown fields are never dropped. Field-level models are added once sample responses are confirmed, so treat the shape as subject to change.
 ---
 
 **Related:** [Authentication](../authentication.md) · [Errors & Cloudflare](../errors.md) · [All endpoints](../endpoints/index.md)

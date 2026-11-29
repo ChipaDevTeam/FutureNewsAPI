@@ -6,7 +6,7 @@ can add fields at any time and we never want that to break your code.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
@@ -115,7 +115,8 @@ class ApiResponse(BaseModel):
 
     ``data`` is the ``"data"`` field of the JSON object (or the whole payload
     when there is no such field); ``raw`` is always the untouched payload.
-    Other top-level fields (``code``, ``msg``...) are kept as attributes.
+    Other top-level fields (``code``, ``msg``...) are kept in ``model_extra`` (and as
+    attributes unless the name clashes with a pydantic method; use ``raw`` then).
     """
 
     model_config = ConfigDict(extra="allow")
@@ -134,6 +135,8 @@ class ApiResponse(BaseModel):
 
 def iso_date(value: date | str, name: str) -> str:
     """Return ``YYYY-MM-DD`` for a date or ISO string; ValueError otherwise."""
+    if isinstance(value, datetime):  # datetime is a date subclass: keep only the day
+        return value.date().isoformat()
     if isinstance(value, date):
         return value.isoformat()
     try:

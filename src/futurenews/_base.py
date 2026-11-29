@@ -7,7 +7,7 @@ stay thin and can never drift apart.
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any
@@ -17,14 +17,12 @@ import httpx
 from .errors import APIError, AuthenticationError, BlockedError, RateLimitError
 
 BASE_URL = "https://future.news"
-TRENDING_PATH = "/events/api/trending/list"
 APP_VERSION = "20261127-1776-04df410"
 
 #: Browser-like headers the Future News web app sends (no secrets in here).
 DEFAULT_HEADERS: dict[str, str] = {
     "accept": "application/json, text/plain, */*",
     "accept-language": "en-US,en;q=0.9",
-    "content-type": "application/json",
     "origin": BASE_URL,
     "referer": f"{BASE_URL}/trending",
     "user-agent": (
@@ -108,7 +106,6 @@ class Call:
     params: tuple[tuple[str, str], ...] = ()
     json: Any = None
     auth: bool = False  # True -> needs ``Authorization: Bearer <token>``
-    meta: dict[str, Any] = field(default_factory=dict)
 
 
 def request_kwargs(call: Call, device_id: str, token: str | None) -> dict[str, Any]:
@@ -129,5 +126,5 @@ def request_kwargs(call: Call, device_id: str, token: str | None) -> dict[str, A
         "headers": headers,
     }
     if call.json is not None:
-        kwargs["json"] = call.json
+        kwargs["json"] = call.json  # httpx adds content-type: application/json itself
     return kwargs

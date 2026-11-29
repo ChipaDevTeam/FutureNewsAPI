@@ -17,7 +17,7 @@ Fetches one event (a market page on Future News) by its **slug**, the last part 
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `slug` | `str` | e.g. `"dota2-liquid-ty-2026-11-29"`. Must be non-empty. It is URL-encoded, so it can never alter the request path. |
+| `slug` | `str` | e.g. `"dota2-liquid-ty-2026-11-29"`. Must be non-empty. It is URL-encoded, and slugs made only of dots (`.`, `..`) are rejected, so a slug cannot alter the request path. |
 
 ## Example (sync)
 
@@ -54,8 +54,7 @@ curl 'https://future.news/api/v1/event/polymarket/dota2-liquid-ty-2026-11-29?fro
 ```
 
 !!! note "About the response"
-   Future News does not publish a schema. The library returns the payload as an [`ApiResponse`](../reference.md#futurenews.models.ApiResponse): `.data` holds the `"data"` field (or the whole JSON when there is none) and `.raw` always holds the untouched JSON. Unknown fields are never dropped. Field-level models are added once sample responses are confirmed, so treat the shape as subject to change.
-
+    Future News does not publish a schema. The library returns the payload as an [`ApiResponse`](../reference.md#futurenews.models.ApiResponse): `.data` holds the `"data"` field (or the whole JSON when there is none) and `.raw` always holds the untouched JSON. Unknown fields are never dropped. Field-level models are added once sample responses are confirmed, so treat the shape as subject to change.
 ---
 
 **Related:** [Authentication](../authentication.md) · [Errors & Cloudflare](../errors.md) · [All endpoints](../endpoints/index.md)

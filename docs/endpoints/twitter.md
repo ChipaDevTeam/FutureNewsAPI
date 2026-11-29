@@ -54,8 +54,7 @@ curl 'https://future.news/fds/api/v1/market/twitter/activity/list?limit=10&curso
 ```
 
 !!! note "About the response"
-   Future News does not publish a schema. The library returns the payload as an [`ApiResponse`](../reference.md#futurenews.models.ApiResponse): `.data` holds the `"data"` field (or the whole JSON when there is none) and `.raw` always holds the untouched JSON. Unknown fields are never dropped. Field-level models are added once sample responses are confirmed, so treat the shape as subject to change.
-
+    Future News does not publish a schema. The library returns the payload as an [`ApiResponse`](../reference.md#futurenews.models.ApiResponse): `.data` holds the `"data"` field (or the whole JSON when there is none) and `.raw` always holds the untouched JSON. Unknown fields are never dropped. Field-level models are added once sample responses are confirmed, so treat the shape as subject to change.
 !!! info
     The exact name of the next-page cursor in the response is not confirmed yet. Inspect `page.raw` to find it.
 

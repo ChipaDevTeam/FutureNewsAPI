@@ -70,8 +70,8 @@ class Wallet(_Resource):
         self,
         wallet_address: str,
         chain: str = "polygon",
-        token_addresses: Iterable[str] = (),
-        token_ids: Iterable[str] = (),
+        token_addresses: Iterable[str] | str = (),
+        token_ids: Iterable[str] | str = (),
     ) -> ApiResponse:
         """Fetch token balances for a wallet (``GET /td/api/v1/wallet/balances``)."""
         call = _calls.wallet_balances(wallet_address, chain, token_addresses, token_ids)
