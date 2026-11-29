@@ -26,8 +26,8 @@ docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 
 [project.urls]
 Homepage = "https://future.news/41L85FOV"
-Documentation = "https://chipa-dev-team.github.io/FutureNewsAPI/"
-Source = "https://github.com/chipa-dev-team/FutureNewsAPI"
+Documentation = "https://chipadevteam.github.io/FutureNewsAPI/"
+Source = "https://github.com/ChipaDevTeam/FutureNewsAPI"
 Discord = "https://discord.com/invite/qwQZ7rHzGb"
 Community = "https://chipatrade.com/community"
 
