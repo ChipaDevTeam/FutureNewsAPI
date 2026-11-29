@@ -12,7 +12,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class TrendingRequest(BaseModel):
-    """Body sent to ``POST /events/api/trending/list``."""
+    """Body sent to ``POST /events/api/trending/list``.
+
+    Unknown option names are rejected so typos (``limt=5``) fail loudly.
+    """
+
+    model_config = ConfigDict(extra="forbid")
 
     exclude_series: bool = False
     rank_type: str = "trending"
@@ -45,17 +50,33 @@ class TrendingResponse(BaseModel):
     def from_payload(cls, payload: Any) -> TrendingResponse:
         """Build from raw JSON, tolerating null/missing/odd shapes.
 
-        Accepts a top-level list, or a dict whose first list value
-        (preferring ``data``/``events``/``items``/``list``) holds the entries.
+        Entries are looked up under the well-known keys ``data``, ``events``,
+        ``items`` and ``list`` (recursing into nested envelopes such as
+        ``{"data": {"list": [...]}}``). Any other list is NOT guessed at, so
+        an error body can never be mistaken for trending items. Remaining
+        top-level fields (``code``, ``msg``, pagination...) are preserved.
         """
-        raw: Any = None
-        if isinstance(payload, list):
-            raw = payload
-        elif isinstance(payload, dict):
-            for key in ("data", "events", "items", "list"):
-                if isinstance(payload.get(key), list):
-                    raw = payload[key]
-                    break
-            else:
-                raw = next((v for v in payload.values() if isinstance(v, list)), None)
-        return cls(items=[TrendingItem.model_validate(i) for i in (raw or []) if isinstance(i, dict)])
+        raw, extras = _find_items(payload)
+        items = [TrendingItem.model_validate(i) for i in (raw or []) if isinstance(i, dict)]
+        return cls(items=items, **extras)
+
+
+_ITEM_KEYS = ("data", "events", "items", "list")
+
+
+def _find_items(payload: Any, depth: int = 0) -> tuple[list[Any] | None, dict[str, Any]]:
+    """Return ``(entries, wrapper_fields)`` for a payload; depth-limited."""
+    if isinstance(payload, list):
+        return payload, {}
+    if not isinstance(payload, dict) or depth > 3:
+        return None, {}
+    for key in _ITEM_KEYS:
+        value = payload.get(key)
+        if isinstance(value, list):
+            return value, {k: v for k, v in payload.items() if k != key and k != "items"}
+        if isinstance(value, dict):
+            found, inner = _find_items(value, depth + 1)
+            if found is not None:
+                outer = {k: v for k, v in payload.items() if k != key and k != "items"}
+                return found, {**outer, **inner}
+    return None, {k: v for k, v in payload.items() if k != "items"}
