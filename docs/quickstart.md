@@ -29,6 +29,8 @@ async def main():
 asyncio.run(main())
 ```
 
+More endpoints: [rank](endpoints/rank.md), [events](endpoints/events.md), [calendar](endpoints/calendar.md), [Twitter](endpoints/twitter.md), plus [wallet and account](authentication.md) (need a token).
+
 Blocked by Cloudflare? See [Errors & Cloudflare](errors.md).
 
 !!! info "Automate it"

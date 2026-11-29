@@ -19,6 +19,16 @@ with FutureNews() as client:
 ```
 
 
+## Endpoints
+
+| Resource | Auth |
+|---|---|
+| `client.trending.list()` · `client.rank.list()` | no |
+| `client.events.get(slug)` · `client.calendar.get(...)` · `client.twitter.activity(...)` | no |
+| `client.wallet.balances(...)` · `client.account.user_info()` | bearer `auth_token` |
+
+Every method has an `await`-able twin on `AsyncFutureNews`. Full docs: https://chipadevteam.github.io/FutureNewsAPI/
+
 ## Why this exists
 Future News has no official Python SDK. This library gives you typed models, sync and async clients and clear errors for the Future News trending markets API.
 
