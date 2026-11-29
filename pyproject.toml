@@ -39,6 +39,7 @@ asyncio_mode = "auto"
 testpaths = ["tests"]
 markers = ["live: hits the real Future News API (skipped by default)"]
 addopts = "-m 'not live'"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 100
