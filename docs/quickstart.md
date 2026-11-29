@@ -15,9 +15,11 @@ with FutureNews() as client:
 import asyncio
 from futurenews import AsyncFutureNews
 
+
 async def main():
     async with AsyncFutureNews() as client:
         print((await client.trending.list(limit=10)).items)
+
 
 asyncio.run(main())
 ```
