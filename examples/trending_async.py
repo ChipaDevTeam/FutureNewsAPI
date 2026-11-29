@@ -1,4 +1,8 @@
-"""List trending Future News markets (async). By Chipa dev team."""
+"""List trending Future News markets (async).
+
+Made by Chipa dev team - https://chipatrade.com/community
+Sign up to Future News: https://future.news/41L85FOV
+"""
 
 import asyncio
 

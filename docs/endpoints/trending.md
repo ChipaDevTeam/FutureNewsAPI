@@ -1,3 +1,8 @@
+---
+title: Future News trending markets API in Python
+description: Use client.trending.list to fetch trending markets from Future News with typed Python models.
+---
+
 # Future News trending markets API (`trending.list`)
 
 Wraps `POST https://future.news/events/api/trending/list`.

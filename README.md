@@ -18,7 +18,6 @@ with FutureNews() as client:
         print(market)
 ```
 
-(Client API lands in the next commits; see the docs.)
 
 ## Why this exists
 Future News has no official Python SDK. This library gives you typed models, sync and async clients and clear errors for the Future News trending markets API.

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 
 class TrendingRequest(BaseModel):
@@ -26,7 +26,7 @@ class TrendingRequest(BaseModel):
     status: list[str] = Field(default_factory=lambda: ["active"])
     market_status: str = "active"
     order_by: str = "volume24h"
-    limit: int = Field(default=100, ge=1, le=100)
+    limit: StrictInt = Field(default=100, ge=1, le=100)
 
     def to_body(self) -> dict[str, Any]:
         """Return the JSON body exactly as the Future News web app sends it."""

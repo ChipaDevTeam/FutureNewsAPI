@@ -1,3 +1,8 @@
+---
+title: Future News API Python quickstart (sync and async)
+description: Call the Future News API from Python in a few lines with the free futurenews library by Chipa dev team.
+---
+
 # Quickstart: call the Future News API from Python
 
 ## Sync
@@ -28,3 +33,5 @@ Blocked by Cloudflare? See [Errors & Cloudflare](errors.md).
 
 !!! info "Automate it"
     Want a bot built on this data? [Chipa bot development](https://chipatrade.com/services/bot-development).
+
+New here? [Create your Future News account](https://future.news/41L85FOV) first.

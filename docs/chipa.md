@@ -1,3 +1,8 @@
+---
+title: Chipa dev team products
+description: Bot development, ChipaX exchange, Chipa Editor and community links from Chipa dev team.
+---
+
 # From Chipa dev team
 
 We build free tools and trading infrastructure.

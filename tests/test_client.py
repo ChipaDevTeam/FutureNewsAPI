@@ -89,3 +89,60 @@ async def test_async_roundtrip_and_errors():
     with pytest.raises(BlockedError):
         async with AsyncFutureNews() as c:
             await c.trending.list()
+
+
+@respx.mock
+def test_503_cloudflare_challenge_is_blocked():
+    respx.post(URL).mock(
+        return_value=httpx.Response(503, headers={"cf-mitigated": "challenge"}, text="<html/>")
+    )
+    with pytest.raises(BlockedError), FutureNews() as c:
+        c.trending.list()
+
+
+@respx.mock
+def test_200_html_challenge_is_blocked():
+    respx.post(URL).mock(
+        return_value=httpx.Response(
+            200, headers={"content-type": "text/html"}, text="<html>Just a moment</html>"
+        )
+    )
+    with pytest.raises(BlockedError), FutureNews() as c:
+        c.trending.list()
+
+
+@respx.mock
+def test_retry_after_http_date_and_negative():
+    respx.post(URL).mock(return_value=httpx.Response(429, headers={"retry-after": "-5"}, text="no"))
+    with pytest.raises(RateLimitError) as e, FutureNews() as c:
+        c.trending.list()
+    assert e.value.retry_after == 0.0
+    respx.post(URL).mock(
+        return_value=httpx.Response(429, headers={"retry-after": "Wed, 21 Oct 2099 07:28:00 GMT"}, text="no")
+    )
+    with pytest.raises(RateLimitError) as e2, FutureNews() as c:
+        c.trending.list()
+    assert e2.value.retry_after is not None and e2.value.retry_after > 0
+
+
+@respx.mock
+def test_request_object_with_overrides():
+    from futurenews import TrendingRequest
+
+    route = respx.post(URL).mock(return_value=httpx.Response(200, json=OK))
+    with FutureNews() as c:
+        c.trending.list(TrendingRequest(limit=7, order_by="x"), limit=3)
+    body = json.loads(route.calls[0].request.content)
+    assert body["limit"] == 3 and body["order_by"] == "x"
+
+
+@respx.mock
+async def test_async_429_and_connection_failure():
+    respx.post(URL).mock(return_value=httpx.Response(429, headers={"retry-after": "2"}, text="x"))
+    async with AsyncFutureNews() as c:
+        with pytest.raises(RateLimitError):
+            await c.trending.list()
+    respx.post(URL).mock(side_effect=httpx.ConnectError("down"))
+    async with AsyncFutureNews() as c:
+        with pytest.raises(ConnectionFailure):
+            await c.trending.list()

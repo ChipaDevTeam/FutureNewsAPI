@@ -56,3 +56,9 @@ def test_wrapper_fields_preserved():
 def test_misspelled_option_rejected():
     with pytest.raises(ValueError):
         TrendingRequest(limt=5)
+
+
+@pytest.mark.parametrize("limit", ["5", True, 5.0])
+def test_limit_must_be_a_real_int(limit):
+    with pytest.raises(ValueError):
+        TrendingRequest(limit=limit)

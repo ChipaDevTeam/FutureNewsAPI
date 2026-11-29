@@ -1,3 +1,8 @@
+---
+title: Install the Future News Python library
+description: pip install future-news-api. Requires Python 3.9+. Free and open source.
+---
+
 # Install the Future News Python library
 
 ```bash

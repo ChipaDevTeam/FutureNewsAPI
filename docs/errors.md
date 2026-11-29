@@ -1,3 +1,8 @@
+---
+title: Future News API errors and Cloudflare 403 fix
+description: How to handle Cloudflare 403, rate limits and network errors when using the Future News API from Python.
+---
+
 # Errors and Cloudflare
 
 All errors inherit `FutureNewsError`.
@@ -20,3 +25,5 @@ FutureNews(cookies={"cf_clearance": "<from your browser>"}, proxy="http://user:p
     Treat cookies like passwords. Never commit them.
 
 ::: futurenews.errors
+
+Need a hand? Ask on [Discord](https://discord.com/invite/qwQZ7rHzGb). Don't have an account yet? [Sign up to Future News](https://future.news/41L85FOV).

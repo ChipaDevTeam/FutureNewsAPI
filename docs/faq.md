@@ -1,3 +1,8 @@
+---
+title: Future News API Python FAQ
+description: Is there an official Future News Python SDK? Is it free? Why 403? Answers from Chipa dev team.
+---
+
 # FAQ
 
 **Is there an official Future News Python SDK?** Not that we know of; this is a community library by Chipa dev team.
