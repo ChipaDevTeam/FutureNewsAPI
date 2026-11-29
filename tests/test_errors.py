@@ -1,4 +1,10 @@
-from futurenews.errors import APIError, BlockedError, ConnectionFailure, FutureNewsError, RateLimitError
+from futurenews.errors import (
+    APIError,
+    BlockedError,
+    ConnectionFailure,
+    FutureNewsError,
+    RateLimitError,
+)
 
 
 def test_errors_hierarchy():
